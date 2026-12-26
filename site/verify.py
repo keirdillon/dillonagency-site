@@ -67,8 +67,11 @@ for file in files:
   assert doc.canonical==[S['domain']+route],(file,'canonical mismatch',doc.canonical)
   assert 'chatgpt.site' not in text,(file,'review URL in production')
   assert len(doc.schemas)==1,(file,'missing structured data')
+  if S.get('ga_measurement_id'):assert text.count('gtag/js?id='+S['ga_measurement_id'])==1 and text.count('gtag("config","'+S['ga_measurement_id']+'")')==1,(file,'analytics tag missing or repeated')
   graph=json.loads(doc.schemas[0])['@graph'];assert {g['@type'] for g in graph}>={'Person','Organization','WebSite'}
- else:assert 'noindex,nofollow' in doc.robots,(file,'review indexing')
+ else:
+  assert 'noindex,nofollow' in doc.robots,(file,'review indexing')
+  assert 'googletagmanager' not in text,(file,'analytics tag in review build')
 
 for a in json.loads((ROOT/'src/assets.json').read_text()).values():
  f=ROOT/'src/assets'/a['file'];assert hashlib.sha256(f.read_bytes()).hexdigest()==a['sha256'],('source asset changed',f)

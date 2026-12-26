@@ -80,6 +80,9 @@ def render_body(p,current=None):
             '<source type="image/webp" srcset="'+srcset(d['webp'])+'" sizes="'+d['sizes']+'">'
             '<img src="'+base+'/'+d['fallback']+'"'+dims+rest+'></picture>')
     return re.sub(r'<img src="\{\{asset:([a-z-]+)\}\}"([^>]*)>',img,text)
+def analytics(tag):
+    # Google Analytics. Production pages only, so previews and the offline review never count as visits.
+    return '<script async src="https://www.googletagmanager.com/gtag/js?id='+tag+'"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","'+tag+'");</script>'
 def head(title,desc,extra='',inline_css=''):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title><meta name="description" content="'+escape(desc,quote=True)+'">'+extra+('<style>'+inline_css+'</style>' if inline_css else '')+'</head>'
 def schema(p):
@@ -118,6 +121,7 @@ for p in PAGES:
         url=OWN+p['path']
         extra+='<link rel="canonical" href="'+url+'"><meta property="og:type" content="'+('article' if p['id'] in ['ideal','referrals','marketing'] else 'website')+'"><meta property="og:site_name" content="'+escape(SITE['brand'],quote=True)+'"><meta property="og:title" content="'+escape(p['title'],quote=True)+'"><meta property="og:description" content="'+escape(p['description'],quote=True)+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+OWN+'/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dillon Agency"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escape(p['title'],quote=True)+'"><meta name="twitter:description" content="'+escape(p['description'],quote=True)+'"><meta name="twitter:image" content="'+OWN+'/social-card.png"><script type="application/ld+json">'+schema(p)+'</script>'
     else:extra+='<meta name="robots" content="noindex,nofollow">'
+    if PRODUCTION and SITE.get('ga_measurement_id'):extra+=analytics(SITE['ga_measurement_id'])
     doc=head(p['title'] if SITE['brand'] in p['title'] else p['title']+' | '+SITE['brand'],p['description'],extra)+'<body data-mode="multi" data-brand="'+SITE['brand']+'">'+('' if PRODUCTION else '<div class="review-band">'+SITE['brand']+' / Website review · September 2026</div>')+nav(p)+'<main class="wrap" id="main">'+render_body(p,p)+'</main>'+footer(p)+'<script src="'+prefix+'/site.js"></script></body></html>'
     out.write_text(doc)
 if BRIDGE.get('active'):

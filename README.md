@@ -87,7 +87,13 @@ go stale unnoticed.
 
 `keir@dillonagency.co` on both sites. The contact page opens the visitor's mail
 client and offers a copy-address fallback and LinkedIn; there is no form backend,
-newsletter, analytics, or payment service in this repository.
+newsletter, or payment service in this repository.
+
+## Analytics
+
+Google Analytics (property "Dillon Agency") loads on every production page. The
+measurement ID is `ga_measurement_id` in `site/site.json`; `build.py` adds the tag
+to production builds only, and `verify.py` fails if any production page lacks it.
 
 ## Deployment
 
